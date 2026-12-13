@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Добро пожаловать</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#080808;color:#eee;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
+.screen{padding:24px;max-width:480px;width:100%}
+h1{font-size:30px;margin:0 0 10px}
+p{color:#888;margin:0 0 28px}
+button{background:#e32636;color:#fff;border:0;padding:16px 34px;font-size:16px;font-weight:bold;border-radius:3px}
+button.secondary{background:#292929;padding:12px 22px;font-size:14px}
+.hidden{display:none}
+#err{color:#ff6571;font-size:13px;margin-top:18px}
+.bars{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:40px;margin-bottom:26px}
+.bars i{width:7px;background:#e32636;height:10px;animation:b 1s infinite ease-in-out}
+.bars i:nth-child(2){animation-delay:.2s}
+.bars i:nth-child(3){animation-delay:.4s}
+.bars i:nth-child(4){animation-delay:.1s}
+.bars i:nth-child(5){animation-delay:.3s}
+.paused .bars i{animation:none}
+@keyframes b{0%,100%{height:10px}50%{height:40px}}
+@media (prefers-reduced-motion:reduce){.bars i{animation:none;height:24px}}
+</style>
+</head>
+<body>
+
+<div id="start" class="screen">
+<h1>Добро пожаловать</h1>
+<p>Нажмите, чтобы войти. Включится музыка.</p>
+<button id="enter">ВОЙТИ</button>
+</div>
+
+<div id="main" class="screen hidden">
+<div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
+<h1>Сейчас играет</h1>
+<p id="title">Моя песня</p>
+<button id="toggle" class="secondary">ПАУЗА</button>
+<div id="err"></div>
+</div>
+
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
+
+<script>
+const song=document.getElementById("song");
+const start=document.getElementById("start");
+const main=document.getElementById("main");
+const toggle=document.getElementById("toggle");
+const err=document.getElementById("err");
+
+document.getElementById("enter").onclick=async function(){
+  start.classList.add("hidden");
+  main.classList.remove("hidden");
+  try{
+    await song.play();
+  }catch(e){
+    err.textContent="Не удалось включить музыку. Проверьте, что файл song.mp3 загружен в репозиторий.";
+    main.classList.add("paused");
+    toggle.textContent="ИГРАТЬ";
+  }
+};
+
+song.onerror=function(){
+  err.textContent="Файл song.mp3 не найден. Загрузите его в репозиторий рядом с index.html.";
+  main.classList.add("paused");
+};
+
+toggle.onclick=function(){
+  if(song.paused){
+    song.play();
+    main.classList.remove("paused");
+    toggle.textContent="ПАУЗА";
+  }else{
+    song.pause();
+    main.classList.add("paused");
+    toggle.textContent="ИГРАТЬ";
+  }
+};
+</script>
+
+</body>
+</html>
